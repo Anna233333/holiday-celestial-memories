@@ -15,9 +15,11 @@ Built with HTML, CSS, and JavaScript. Three.js and the optional MediaPipe hand t
 
 ## Photos and sharing
 
-Your original photo files and theme are saved in IndexedDB for the current site and browser. When you use **Share My Tree**, the link contains the active theme and up to four 140×140 WebP thumbnails. The site asks is.gd to shorten eligible public links and falls back to copying the full link when shortening is unavailable. Anyone with the link can view the shared thumbnails.
+Each fresh tab starts with the default tree. Your original photo files and theme are saved in IndexedDB for that tab’s session, so refreshing that tab keeps your edits. If you close it and open the regular site in a new tab, you start with the defaults again.
 
-Opening a shared tree keeps your own saved tree separate. Select **Back to My Tree** to restore it. Share from the live site when sending a tree to someone else. Local preview links work on your device only.
+**Share My Tree** creates a snapshot link with the active theme and up to four 140×140 WebP thumbnails. Opening that link later shows the snapshot in any tab. Anyone with the link can view it. The site asks is.gd to shorten eligible public links and copies the full link when shortening is unavailable.
+
+Select **Back to My Tree** to return to your tree in the current tab. Share from the live site when sending a tree to someone else. Local preview links work on your device only.
 
 ## Run it locally
 

@@ -6,7 +6,8 @@ const SHARE_LIMIT = 4;
 const THUMB_SIZE = 140;
 const MAX_THUMB_BYTES = THUMB_SIZE * THUMB_SIZE * 4;
 const MAX_SHARE_BYTES = 512 + SHARE_LIMIT * MAX_THUMB_BYTES;
-const TREE_KEY = new URL('../', import.meta.url).pathname;
+const SITE_PATH = new URL('../', import.meta.url).pathname;
+const SESSION_KEY = `holiday-tree-session:${SITE_PATH}`;
 let databaseRequest;
 const CARD_W = .62;
 const CARD_H = .75;
@@ -118,23 +119,35 @@ function openPhotoDatabase() {
   return databaseRequest;
 }
 
+function sessionTreeKey() {
+  // This ID survives a reload in the same tab. A new, independent tab gets its own tree.
+  let id = sessionStorage.getItem(SESSION_KEY);
+  if (!id) {
+    id = crypto.randomUUID();
+    sessionStorage.setItem(SESSION_KEY, id);
+  }
+  return `${SITE_PATH}session:${id}`;
+}
+
 export async function readLocalTree() {
+  const key = sessionTreeKey();
   const db = await openPhotoDatabase();
   return new Promise((resolve, reject) => {
-    const request = db.transaction('trees').objectStore('trees').get(TREE_KEY);
+    const request = db.transaction('trees').objectStore('trees').get(key);
     request.onsuccess = () => resolve(request.result || {});
     request.onerror = () => reject(request.error);
   });
 }
 
 export async function saveLocalTree(changes) {
+  const key = sessionTreeKey();
   const db = await openPhotoDatabase();
   return new Promise((resolve, reject) => {
     const transaction = db.transaction('trees', 'readwrite');
     const store = transaction.objectStore('trees');
-    const current = store.get(TREE_KEY);
+    const current = store.get(key);
     // Merge changes in the same transaction so a theme save cannot race a photo save.
-    current.onsuccess = () => store.put({ ...current.result, ...changes }, TREE_KEY);
+    current.onsuccess = () => store.put({ ...current.result, ...changes }, key);
     transaction.oncomplete = () => resolve();
     transaction.onabort = () => reject(transaction.error || new Error('Photo storage was interrupted.'));
   });
