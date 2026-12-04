@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="An interactive constellation of holiday lights and favorite memories.">
+  <meta name="theme-color" content="#05030a">
+  <title>Holiday Celestial Memories</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <div id="stage" aria-label="Interactive holiday particle sculpture"></div>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="m12 3 5 6h-2l5 6h-3l4 4H3l4-4H4l5-6H7l5-6Zm0 16v3"/></symbol>
+    <symbol id="i-scatter" viewBox="0 0 24 24"><circle cx="5" cy="6" r="1.5"/><circle cx="17" cy="5" r="1"/><circle cx="12" cy="11" r="2"/><circle cx="20" cy="15" r="1.5"/><circle cx="6" cy="18" r="1"/><circle cx="13" cy="20" r="1"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5m-9.5-12v5M8 10.5h5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20 4.6 12.7A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 7.4 5.7Z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7Z"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l12-3v12M9 9l12-3"/><ellipse cx="6" cy="18.5" rx="3" ry="2.5"/><ellipse cx="18" cy="15.5" rx="3" ry="2.5"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-4 3 2 4-5 5 5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 8-2 2a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m4 4a3.5 3.5 0 0 0 5 0l4-4a3.5 3.5 0 0 0-5-5l-2 2" transform="translate(1 0) scale(.92 1)"/></symbol>
+  </svg>
+  <aside id="camera-panel" class="glass camera-panel" hidden aria-label="Hand gesture camera">
+    <div class="camera-image"><video id="webcam" muted playsinline></video><canvas id="hand-overlay"></canvas></div>
+    <p id="gesture-label">Show your hand</p>
+    <details>
+      <summary>Gesture guide</summary>
+      <ul class="gesture-guide">
+        <li><strong>Zoom Photo</strong> Touch the tips of your thumb and index finger. Release and pinch again to close.</li>
+        <li><strong>Heart Collage</strong> Make a heart with both hands. For a one-hand heart, cross your thumb and index finger into a visible X and tuck the other fingers.</li>
+        <li><strong>Tree</strong> Close your hand into a fist.</li>
+        <li><strong>Scatter</strong> Open your palm and move it to steer.</li>
+        <li><strong>Merry Christmas</strong> Hold up a peace sign.</li>
+      </ul>
+    </details>
+  </aside>
+  <aside id="zen-camera-panel" class="glass camera-panel camera-standby" aria-label="Gesture camera controls">
+    <button id="zen-camera" type="button" aria-controls="camera-panel"><svg><use href="#i-camera"/></svg><span>Camera On</span></button>
+    <p id="zen-camera-status" role="status" hidden></p>
+  </aside>
+  <div id="hud">
+    <header class="topbar">
+      <div class="wordmark"><span class="brand-icon"><svg><use href="#i-spark"/></svg></span> Celestial Memories</div>
+      <div class="top-actions">
+        <div class="theme-control">
+          <button id="theme-button" class="glass theme-button" aria-expanded="false" aria-controls="theme-menu"><span class="theme-dot"></span><span id="theme-name">Pastel Aurora Nebula</span><span class="chevron"></span></button>
+          <div id="theme-menu" class="glass top-menu" role="group" aria-label="Visual theme" hidden></div>
+        </div>
+        <div class="music-control">
+          <button id="music-button" class="glass music-button" type="button" aria-label="Music" aria-expanded="false" aria-controls="music-menu"><svg><use href="#i-music"/></svg><span>Music</span></button>
+          <div id="music-menu" class="glass top-menu music-menu" role="group" aria-label="Background music" hidden>
+            <button type="button" data-track="./assets/music/christmas-music.mp3" aria-pressed="false"><svg><use href="#i-play"/></svg><span>Christmas Music<small>Atlas Audio</small></span></button>
+            <button type="button" data-track="./assets/music/we-wish-you-a-merry-christmas.mp3" aria-pressed="false"><svg><use href="#i-play"/></svg><span>We Wish You a Merry Christmas<small>Clavier Music · Calm Christmas Piano</small></span></button>
+            <button id="toggle-music" type="button" hidden>Pause music</button>
+            <p id="music-status" role="status" hidden></p>
+          </div>
+        </div>
+        <button id="zen-button" class="glass icon-button" type="button" aria-label="Enter Zen Mode (H)" title="Zen Mode (H)"><svg><use href="#i-eye"/></svg></button>
+      </div>
+    </header>
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow"><span></span> A holiday constellation</p>
+      <h1 id="title">Holiday<br><em>Celestial</em><br>Memories</h1>
+      <p class="intro-copy">Hang your favorite moments on a tree made of starlight.</p>
+      <p class="navigation-hint"><span class="mouse-icon"></span><span>Drag to orbit <b>·</b> Scroll to zoom</span></p>
+    </section>
+    <footer class="dock">
+      <section id="share-toast" class="glass share-toast" aria-label="Tree share link" hidden>
+        <div class="share-heading">
+          <p id="share-message" role="status"></p>
+          <button id="dismiss-share" type="button" aria-label="Dismiss share link">×</button>
+        </div>
+        <div class="share-link-row">
+          <input id="share-link" type="url" aria-label="Tree link" readonly spellcheck="false">
+          <button id="copy-tree-link" type="button">Copy Link</button>
+        </div>
+        <p id="share-note"></p>
+      </section>
+      <div class="dock-feedback">
+        <div id="status" role="status" aria-live="polite"></div>
+        <button id="personal-tree" class="glass" type="button" hidden>Back to My Tree</button>
+      </div>
+      <div class="glass controls" aria-label="Tree controls">
+        <div class="control-group" role="group" aria-label="Sculpture states">
+          <button data-mode="tree" aria-pressed="true"><svg><use href="#i-tree"/></svg>Tree</button>
+          <button data-mode="scatter" aria-pressed="false"><svg><use href="#i-scatter"/></svg>Scatter</button>
+          <button id="zoom" aria-pressed="false"><svg><use href="#i-zoom"/></svg>Zoom Photo</button>
+          <button data-mode="heart" aria-pressed="false"><svg><use href="#i-heart"/></svg>Heart Collage</button>
+          <button data-mode="greeting" aria-pressed="false"><svg><use href="#i-spark"/></svg>Merry Christmas</button>
+        </div>
+        <div class="control-group utilities" role="group" aria-label="Memory and playback controls">
+          <button id="camera" aria-pressed="false"><svg><use href="#i-camera"/></svg><span>Camera On</span></button>
+          <button id="auto" aria-pressed="false"><svg><use href="#i-play"/></svg>Auto-Pilot Demo</button>
+          <button id="upload"><svg><use href="#i-add"/></svg>Add Memories</button>
+          <button id="photos" aria-pressed="true"><svg><use href="#i-photo"/></svg><span>Hide Photos</span></button>
+          <button id="share-tree" type="button" title="Share your theme and up to four thumbnails. Short links use is.gd." disabled><svg><use href="#i-link"/></svg>Share My Tree</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+  <audio id="background-music" preload="none" loop></audio>
+  <input id="memory-files" type="file" accept="image/*" multiple hidden>
+  <p id="startup" role="status">Gathering starlight…</p>
+  <div id="local-preview-help" class="startup-error" hidden>
+    <p>Your browser blocks the 3D modules when you open this file directly. Open the site through its local preview.</p>
+    <a class="preview-link" href="http://127.0.0.1:8000/">Open local preview</a>
+    <p>If the preview is off, run this command in the project folder.</p>
+    <code>python3 -m http.server 8000 --bind 127.0.0.1</code>
+  </div>
+  <noscript><p class="startup-error">Enable JavaScript to explore the holiday constellation.</p></noscript>
+  <script type="module">
+    const message = document.querySelector('#startup');
+
+    function hideSceneControls() {
+      document.querySelectorAll('.top-actions, .dock').forEach(group => { group.hidden = true; });
+    }
+
+    if (location.protocol === 'file:') {
+      hideSceneControls();
+      message.hidden = true;
+      document.querySelector('#local-preview-help').hidden = false;
+    } else {
+      import('./src/main.js').catch(error => {
+        console.error(error);
+        hideSceneControls();
+        message.textContent = 'The 3D scene could not start. Check your internet connection for the Three.js download and confirm your browser supports WebGL 2.';
+        message.classList.add('startup-error');
+      });
+    }
+  </script>
+</body>
+</html>
