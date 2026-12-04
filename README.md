@@ -1,6 +1,23 @@
 # Holiday Celestial Memories
 
-An interactive 3D Christmas tree made with HTML, CSS, and JavaScript. Three.js and the optional MediaPipe hand tracker load from a CDN. There is no build step.
+Decorate an interactive 3D Christmas tree with your own photos, choose a holiday soundtrack, and share a tree with friends. Explore four color themes, switch the tree into a galaxy or heart collage, and try hand gestures with an optional webcam.
+
+**[Open Holiday Celestial Memories](https://anna233333.github.io/holiday-celestial-memories/)**
+
+Built with HTML, CSS, and JavaScript. Three.js and the optional MediaPipe hand tracker load from a CDN. There is no build step.
+
+## Quick start
+
+1. Drag the tree to orbit it, and scroll or pinch the screen to zoom. Pick a theme in the top bar.
+2. Choose **Add Memories** to replace up to 12 illustrated Polaroids with your photos. Choose **Zoom Photo** for a closer look at a front-facing frame.
+3. Open **Music** to play Atlas Audio’s “Christmas Music” or Clavier Music’s “We Wish You a Merry Christmas.” Both tracks loop and can be paused or switched from the menu.
+4. Try the **Auto-Pilot Demo**, or turn on the camera and open the gesture guide. Press **H** or select the eye icon for Zen Mode. The active webcam preview stays visible so you can see your hand.
+
+## Photos and sharing
+
+Your original photo files and theme are saved in IndexedDB for the current site and browser. When you use **Share My Tree**, the link contains the active theme and up to four 140×140 WebP thumbnails. The site asks is.gd to shorten eligible public links and falls back to copying the full link when shortening is unavailable. Anyone with the link can view the shared thumbnails.
+
+Opening a shared tree keeps your own saved tree separate. Select **Back to My Tree** to restore it. Share from the live site when sending a tree to someone else. Local preview links work on your device only.
 
 ## Run it locally
 
@@ -12,27 +29,16 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Use a browser with WebGL 2 and an internet connection. Camera gestures require localhost or HTTPS and browser camera permission.
 
-## Explore the scene
+## Deployment
 
-- Drag to orbit. Scroll or use a two-finger pinch to change the camera distance.
-- Use the bottom controls to assemble the tree, scatter it, open a front-facing photo, form a heart collage, or spell out “Merry Christmas.” Photo zoom favors unseen photos, then those shown least recently. Select **Zoom Photo** again or press **Esc** to close the close-up.
-- Choose one of four presets from the theme picker. **Add Memories** replaces up to 12 illustrated placeholders. Your original files and theme are saved in IndexedDB in this browser, so they come back when you reload the same site.
-- **Share My Tree** copies a link with your current theme and up to the first four uploaded photos as 140×140 WebP thumbnails. On a public URL, the app sends that link to is.gd for shortening when it fits their limit. Anyone with the link can view the shared thumbnails. If shortening is unavailable, the app copies the full link. Local preview links work on this device only.
-- Open a `#tree=` link to view the sender’s tree. **Back to My Tree** restores your own saved photos and theme.
-- Select **Camera On** for the webcam preview and its built-in gesture guide. Auto-Pilot cycles through the scene while the camera is off.
-- Open **Music** beside the theme picker for Atlas Audio’s “Christmas Music” or Clavier Music’s “We Wish You a Merry Christmas.” Select a track to start it, or use the same menu to pause or resume it.
-- For photo zoom, touch the tips of your thumb and index finger. For the heart collage, form a heart with both hands or cross your thumb and index finger into a visible X with the other fingers tucked.
-- Select the eye icon or press **H** for Zen Mode. The webcam preview and hand landmarks stay visible. If the camera is off, use **Camera On** in the corner to start it. Press **H**, press **Esc**, or double-tap the scene to restore the menus.
-
-## Publish with GitHub Pages
-
-Put `index.html`, `styles.css`, `src/`, and `assets/` together in the root of the branch you use for the site. In the repository’s **Settings → Pages**, choose **Deploy from a branch**, select that branch and **/(root)**, then save. The relative paths also work when the site is served at a repository subpath.
+GitHub Pages serves the root of `main` at the live link above. To publish a copy from another repository, choose **Deploy from a branch** in **Settings → Pages**, then select `main` and **/(root)**. Keep `index.html`, `styles.css`, `src/`, and `assets/` together so the relative links resolve.
 
 ## Where to edit
 
 - `index.html` and `styles.css` define the page and controls.
-- `src/main.js` connects the buttons, states, camera, and Auto-Pilot.
+- `src/main.js` connects the controls, camera, music, Auto-Pilot, and sharing.
 - `src/scene.js` contains the 3D camera, lighting, decorations, and bloom.
 - `src/particles.js` contains the theme presets and particle shapes.
-- `src/photos.js` builds the Polaroids and handles image loading and zoom.
+- `src/photos.js` builds the Polaroids and handles photo zoom, local storage, and share thumbnails.
 - `src/gestures.js` loads MediaPipe and translates hand poses into controls.
+- `assets/music/` contains the two soundtrack options.
